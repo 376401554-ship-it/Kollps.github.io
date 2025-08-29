@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>谁是正常人 - 抽奖测试</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',      // 男娘-蓝色
+                        secondary: '#EC4899',    // 正常人-粉色
+                        chinese: '#10B981',      // 唐人-翡翠绿
+                        bubble: '#F59E0B',       // 冒泡/潜水者-琥珀色
+                        dark: '#1E293B',
+                        light: '#F8FAFC'
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .text-gradient {
+                background-clip: text;
+                -webkit-background-clip: text;
+                color: transparent;
+            }
+            .animate-float {
+                animation: float 6s ease-in-out infinite;
+            }
+            .animate-pulse-slow {
+                animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+            }
+            .glass-effect {
+                backdrop-filter: blur(12px);
+                background-color: rgba(255, 255, 255, 0.1);
+            }
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+    </style>
+</head>
+<body class="font-inter bg-gradient-to-br from-dark to-slate-900 text-light min-h-screen overflow-x-hidden">
+    <!-- 背景装饰 -->
+    <div class="fixed inset-0 -z-10 overflow-hidden">
+        <div class="absolute top-1/4 -left-20 w-64 h-64 bg-primary/20 rounded-full filter blur-3xl"></div>
+        <div class="absolute bottom-1/3 -right-20 w-80 h-80 bg-secondary/20 rounded-full filter blur-3xl"></div>
+        <div class="absolute top-1/2 left-1/2 w-96 h-96 bg-bubble/10 rounded-full filter blur-3xl -translate-x-1/2 -translate-y-1/2"></div>
+    </div>
+
+    <!-- 导航栏 -->
+    <nav class="glass-effect sticky top-0 z-50 border-b border-white/10 transition-all duration-300">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fa fa-user-circle text-2xl text-primary"></i>
+                <h1 class="text-xl md:text-2xl font-bold bg-gradient-to-r from-primary to-secondary text-gradient">谁是正常人</h1>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-6">
+                <a href="#about" class="hover:text-primary transition-colors">关于测试</a>
+                <a href="#statistics" class="hover:text-primary transition-colors">数据统计</a>
+                <a href="#draw" class="hover:text-primary transition-colors">开始抽奖</a>
+                <a href="#history" class="hover:text-primary transition-colors">历史记录</a>
+            </div>
+            
+            <button class="md:hidden text-xl" id="menuToggle">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+        
+        <!-- 移动端菜单 -->
+        <div id="mobileMenu" class="hidden md:hidden glass-effect border-t border-white/10">
+            <div class="container mx-auto px-4 py-3 flex flex-col gap-3">
+                <a href="#about" class="py-2 hover:text-primary transition-colors">关于测试</a>
+                <a href="#statistics" class="py-2 hover:text-primary transition-colors">数据统计</a>
+                <a href="#draw" class="py-2 hover:text-primary transition-colors">开始抽奖</a>
+                <a href="#history" class="py-2 hover:text-primary transition-colors">历史记录</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容 -->
+    <main class="container mx-auto px-4 py-12">
+        <!-- 英雄区域 -->
+        <section class="py-12 md:py-20 flex flex-col items-center text-center">
+            <div class="relative mb-8">
+                <div class="absolute -inset-1 bg-gradient-to-r from-primary to-bubble rounded-full blur opacity-30 animate-pulse-slow"></div>
+                <div class="relative bg-dark/80 border border-white/10 rounded-full w-24 h-24 md:w-32 md:h-32 flex items-center justify-center">
+                    <i class="fa fa-random text-4xl md:text-5xl text-primary"></i>
+                </div>
+            </div>
+            
+            <h2 class="text-3xl md:text-5xl font-bold mb-6 leading-tight">
+                <span class="bg-gradient-to-r from-primary to-secondary text-gradient">谁是正常人</span>
+                <br>群体身份测试
+            </h2>
+            
+            <p class="text-slate-300 max-w-2xl text-lg mb-10">
+                在500人的群体中，包含男娘、正常人、唐人和冒泡/潜水者。
+                其中25号是正常人，36号是唐人，160人是冒泡或潜水者，其余为男娘。
+                随机抽取，看看你会抽中谁？
+            </p>
+            
+            <a href="#draw" class="bg-gradient-to-r from-primary to-bubble hover:opacity-90 text-white font-semibold py-3 px-8 rounded-full transition-all transform hover:scale-105 shadow-lg shadow-primary/20 flex items-center gap-2">
+                <span>立即开始抽奖</span>
+                <i class="fa fa-arrow-right"></i>
+            </a>
+        </section>
+        
+        <!-- 关于测试 -->
+        <section id="about" class="py-16">
+            <div class="max-w-3xl mx-auto">
+                <h2 class="text-2xl md:text-3xl font-bold mb-8 text-center">关于本次测试</h2>
+                
+                <div class="bg-white/5 rounded-2xl p-6 md:p-8 border border-white/10 backdrop-blur-sm">
+                    <div class="space-y-6">
+                        <div class="flex gap-4">
+                            <div class="mt-1 bg-primary/20 p-3 rounded-lg">
+                                <i class="fa fa-info-circle text-primary text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-semibold mb-2">测试背景</h3>
+                                <p class="text-slate-300">
+                                    本次测试基于特定群体的构成进行，总人数为500人，包含四种身份类型：男娘、正常人、唐人和冒泡/潜水者。
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-4">
+                            <div class="mt-1 bg-secondary/20 p-3 rounded-lg">
+                                <i class="fa fa-flask text-secondary text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-semibold mb-2">群体构成</h3>
+                                <ul class="text-slate-300 space-y-2">
+                                    <li><span class="text-primary font-medium">男娘：</span>333人（除特殊号码外的其余人员）</li>
+                                    <li><span class="text-bubble font-medium">冒泡/潜水者：</span>160人</li>
+                                    <li><span class="text-secondary font-medium">正常人：</span>1人（固定为25号）</li>
+                                    <li><span class="text-chinese font-medium">唐人：</span>1人（固定为36号）</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-4">
+                            <div class="mt-1 bg-bubble/20 p-3 rounded-lg">
+                                <i class="fa fa-question-circle text-bubble text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-semibold mb-2">测试目的</h3>
+                                <p class="text-slate-300">
+                                    本测试仅为娱乐性质，通过随机抽奖的方式从500人中抽取，展示群体中不同身份的分布情况。结果不代表任何真实的人格或身份判断。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 数据统计 -->
+        <section id="statistics" class="py-16">
+            <h2 class="text-2xl md:text-3xl font-bold mb-12 text-center">数据统计</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- 总人数分布 -->
+                <div class="bg-white/5 rounded-2xl p-6 md:p-8 border border-white/10 backdrop-blur-sm">
+                    <h3 class="text-xl font-semibold mb-6">总人数分布 (500人)</h3>
+                    <div class="h-80">
+                        <canvas id="totalPeopleChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- 概率统计 -->
+                <div class="bg-white/5 rounded-2xl p-6 md:p-8 border border-white/10 backdrop-blur-sm">
+                    <h3 class="text-xl font-semibold mb-6">概率统计</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div class="flex flex-col items-center p-6 bg-primary/10 rounded-xl border border-primary/20">
+                            <div class="text-4xl font-bold text-primary mb-2">66.6%</div>
+                            <div class="text-center">
+                                <p class="text-slate-300">抽到男娘的概率</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-col items-center p-6 bg-bubble/10 rounded-xl border border-bubble/20">
+                            <div class="text-4xl font-bold text-bubble mb-2">32%</div>
+                            <div class="text-center">
+                                <p class="text-slate-300">抽到冒泡/潜水者的概率</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-col items-center p-6 bg-secondary/10 rounded-xl border border-secondary/20">
+                            <div class="text-4xl font-bold text-secondary mb-2">0.2%</div>
+                            <div class="text-center">
+                                <p class="text-slate-300">抽到正常人的概率</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-col items-center p-6 bg-chinese/10 rounded-xl border border-chinese/20">
+                            <div class="text-4xl font-bold text-chinese mb-2">0.2%</div>
+                            <div class="text-center">
+                                <p class="text-slate-300">抽到唐人的概率</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 特殊号码说明 -->
+                <div class="bg-white/5 rounded-2xl p-6 md:p-8 border border-white/10 backdrop-blur-sm lg:col-span-2">
+                    <h3 class="text-xl font-semibold mb-6">特殊号码说明</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="flex items-center gap-4 p-4 bg-secondary/10 rounded-xl border border-secondary/20">
+                            <div class="w-16 h-16 rounded-full bg-secondary/20 flex items-center justify-center flex-shrink-0">
+                                <span class="text-2xl font-bold text-secondary">25</span>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-semibold text-secondary">正常人</h4>
+                                <p class="text-slate-300">固定号码25号为正常人，是500人中的特殊存在之一</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center gap-4 p-4 bg-chinese/10 rounded-xl border border-chinese/20">
+                            <div class="w-16 h-16 rounded-full bg-chinese/20 flex items-center justify-center flex-shrink-0">
+                                <span class="text-2xl font-bold text-chinese">36</span>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-semibold text-chinese">唐人</h4>
+                                <p class="text-slate-300">固定号码36号为唐人，是500人中的特殊存在之一</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center gap-4 p-4 bg-bubble/10 rounded-xl border border-bubble/20 md:col-span-2">
+                            <div class="w-16 h-16 rounded-full bg-bubble/20 flex items-center justify-center flex-shrink-0">
+                                <i class="fa fa-comments text-2xl text-bubble"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-semibold text-bubble">冒泡/潜水者 (160人)</h4>
+                                <p class="text-slate-300">群体中有160人属于冒泡或潜水者，随机分布在500个号码中（除25号和36号外）</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 抽奖区域 -->
+        <section id="draw" class="py-16">
+            <h2 class="text-2xl md:text-3xl font-bold mb-12 text-center">开始抽奖</h2>
+            
+            <div class="max-w-3xl mx-auto bg-white/5 rounded-2xl p-6 md:p-8 border border-white/10 backdrop-blur-sm">
+                <div class="text-center mb-8">
+                    <p class="text-slate-300 mb-4">从500人的群体中随机抽取</p>
+                    <div class="inline-flex items-center gap-2 px-4 py-2 bg-dark rounded-full border border-white/10">
+                        <i class="fa fa-users text-primary"></i>
+                        <span>当前样本: 500人</span>
+                    </div>
+                </div>
+                
+                <!-- 抽奖结果显示区 -->
+                <div id="resultArea" class="mb-8 h-60 flex items-center justify-center border-2 border-dashed border-white/20 rounded-xl overflow-hidden relative">
+                    <div id="defaultResult" class="text-center p-6">
+                        <i class="fa fa-gift text-4xl text-slate-500 mb-4"></i>
+                        <p class="text-slate-400">点击下方按钮开始抽奖</p>
+                    </div>
+                    
+                    <div id="spinningResult" class="hidden absolute inset-0 flex items-center justify-center">
+                        <div class="text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-primary to-bubble animate-pulse">
+                            <span id="spinningNumber">000</span>
+                        </div>
+                    </div>
+                    
+                    <div id="finalResult" class="hidden text-center p-6">
+                        <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-primary/20 flex items-center justify-center" id="resultIconContainer">
+                            <i class="fa fa-user text-3xl text-primary" id="resultIcon"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2" id="resultName">参与者 #000</h3>
+                        <p class="text-xl font-medium" id="resultType">男娘</p>
+                    </div>
+                </div>
+                
+                <!-- 控制按钮 -->
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button id="drawButton" class="bg-gradient-to-r from-primary to-bubble hover:opacity-90 text-white font-semibold py-3 px-8 rounded-full transition-all transform hover:scale-105 shadow-lg shadow-primary/20 flex items-center justify-center gap-2 min-w-[180px]">
+                        <i class="fa fa-random"></i>
+                        <span>开始抽奖</span>
+                    </button>
+                    
+                    <button id="resetButton" class="bg-white/10 hover:bg-white/20 text-white font-semibold py-3 px-8 rounded-full transition-all transform hover:scale-105 border border-white/20 flex items-center justify-center gap-2 min-w-[180px]" disabled>
+                        <i class="fa fa-refresh"></i>
+                        <span>重新开始</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 历史记录 -->
+        <section id="history" class="py-16">
+            <h2 class="text-2xl md:text-3xl font-bold mb-12 text-center">抽奖历史记录</h2>
+            
+            <div class="max-w-4xl mx-auto">
+                <div id="historyContainer" class="bg-white/5 rounded-2xl border border-white/10 backdrop-blur-sm overflow-hidden">
+                    <div id="emptyHistory" class="py-20 text-center">
+                        <i class="fa fa-history text-4xl text-slate-500 mb-4"></i>
+                        <p class="text-slate-400">暂无抽奖记录</p>
+                    </div>
+                    
+                    <div id="historyList" class="hidden divide-y divide-white/10">
+                        <div class="p-4 bg-white/5 font-semibold grid grid-cols-4 text-center">
+                            <div>序号</div>
+                            <div>参与者</div>
+                            <div>身份</div>
+                            <div>时间</div>
+                        </div>
+                        <!-- 历史记录将通过JS动态添加 -->
+                    </div>
+                </div>
+                
+                <div class="mt-6 text-center">
+                    <button id="clearHistory" class="text-slate-400 hover:text-red-400 transition-colors flex items-center gap-2 mx-auto" disabled>
+                        <i class="fa fa-trash"></i>
+                        <span>清空历史记录</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-white/5 border-t border-white/10 py-8 mt-16">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-slate-400 mb-4">谁是正常人 - 群体身份测试抽奖网站</p>
+            <p class="text-slate-500 text-sm">本网站仅为娱乐目的，结果不代表任何真实判断</p>
+        </div>
+    </footer>
+
+    <!-- 脚本 -->
+    <script>
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 移动端菜单切换
+            const menuToggle = document.getElementById('menuToggle');
+            const mobileMenu = document.getElementById('mobileMenu');
+            
+            menuToggle.addEventListener('click', function() {
+                mobileMenu.classList.toggle('hidden');
+            });
+            
+            // 平滑滚动
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    
+                    // 关闭移动菜单（如果打开）
+                    if (!mobileMenu.classList.contains('hidden')) {
+                        mobileMenu.classList.add('hidden');
+                    }
+                    
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+            
+            // 导航栏滚动效果
+            window.addEventListener('scroll', function() {
+                const nav = document.querySelector('nav');
+                if (window.scrollY > 50) {
+                    nav.classList.add('bg-dark/80');
+                    nav.classList.remove('glass-effect');
+                } else {
+                    nav.classList.remove('bg-dark/80');
+                    nav.classList.add('glass-effect');
+                }
+            });
+            
+            // 初始化图表
+            initCharts();
+            
+            // 初始化抽奖功能
+            initDrawFunctionality();
+        });
+        
+        // 初始化图表
+        function initCharts() {
+            // 总人数分布图表
+            const totalPeopleCtx = document.getElementById('totalPeopleChart').getContext('2d');
+            new Chart(totalPeopleCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['男娘', '冒泡/潜水者', '正常人', '唐人'],
+                    datasets: [{
+                        data: [333, 160, 1, 1],
+                        backgroundColor: [
+                            '#3B82F6', // primary - 男娘
+                            '#F59E0B', // bubble - 冒泡/潜水者
+                            '#EC4899', // secondary - 正常人
+                            '#10B981'  // chinese - 唐人
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#F8FAFC',
+                                font: {
+                                    family: 'Inter'
+                                },
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100 * 10) / 10;
+                                    return `${label}: ${value}人 (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '70%',
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true
+                    }
+                }
+            });
+        }
+        
+        // 初始化抽奖功能
+        function initDrawFunctionality() {
+            const drawButton = document.getElementById('drawButton');
+            const resetButton = document.getElementById('resetButton');
+            const clearHistoryButton = document.getElementById('clearHistory');
+            
+            const defaultResult = document.getElementById('defaultResult');
+            const spinningResult = document.getElementById('spinningResult');
+            const finalResult = document.getElementById('finalResult');
+            const spinningNumber = document.getElementById('spinningNumber');
+            
+            const resultIconContainer = document.getElementById('resultIconContainer');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultName = document.getElementById('resultName');
+            const resultType = document.getElementById('resultType');
+            
+            const emptyHistory = document.getElementById('emptyHistory');
+            const historyList = document.getElementById('historyList');
+            
+            let isDrawing = false;
+            let history = JSON.parse(localStorage.getItem('drawHistory')) || [];
+            
+            // 生成冒泡/潜水者的号码（160个随机号码，排除25和36）
+            let bubbleNumbers = new Set();
+            while (bubbleNumbers.size < 160) {
+                const num = Math.floor(Math.random() * 500) + 1;
+                if (num !== 25 && num !== 36) {
+                    bubbleNumbers.add(num);
+                }
+            }
+            
+            // 更新历史记录显示
+            function updateHistoryDisplay() {
+                if (history.length === 0) {
+                    emptyHistory.classList.remove('hidden');
+                    historyList.classList.add('hidden');
+                    clearHistoryButton.disabled = true;
+                } else {
+                    emptyHistory.classList.add('hidden');
+                    historyList.classList.remove('hidden');
+                    clearHistoryButton.disabled = false;
+                    
+                    // 清空现有记录（保留表头）
+                    const rows = historyList.querySelectorAll('div:not(:first-child)');
+                    rows.forEach(row => row.remove());
+                    
+                    // 添加历史记录
+                    history.forEach((item, index) => {
+                        const row = document.createElement('div');
+                        row.className = 'p-4 grid grid-cols-4 text-center items-center';
+                        
+                        // 根据类型设置样式
+                        let typeClass = 'text-primary';
+                        let typeIcon = '<i class="fa fa-user-circle"></i>';
+                        
+                        if (item.type === '正常人') {
+                            typeClass = 'text-secondary font-bold';
+                            typeIcon = '<i class="fa fa-user text-secondary"></i>';
+                        } else if (item.type === '唐人') {
+                            typeClass = 'text-chinese font-bold';
+                            typeIcon = '<i class="fa fa-flag text-chinese"></i>';
+                        } else if (item.type === '冒泡/潜水者') {
+                            typeClass = 'text-bubble font-bold';
+                            typeIcon = '<i class="fa fa-comments text-bubble"></i>';
+                        }
+                        
+                        row.innerHTML = `
+                            <div>${index + 1}</div>
+                            <div>参与者 #${item.number.toString().padStart(3, '0')}</div>
+                            <div class="${typeClass}">${typeIcon} ${item.type}</div>
+                            <div class="text-sm text-slate-400">${item.time}</div>
+                        `;
+                        
+                        historyList.appendChild(row);
+                    });
+                }
+            }
+            
+            // 初始更新历史记录
+            updateHistoryDisplay();
+            
+            // 抽奖逻辑
+            drawButton.addEventListener('click', function() {
+                if (isDrawing) return;
+                isDrawing = true;
+                drawButton.disabled = true;
+                drawButton.innerHTML = '<i class="fa fa-spinner fa-spin"></i><span>抽奖中...</span>';
+                
+                // 隐藏默认结果，显示滚动效果
+                defaultResult.classList.add('hidden');
+                finalResult.classList.add('hidden');
+                spinningResult.classList.remove('hidden');
+                
+                // 生成随机数动画
+                let counter = 0;
+                const interval = setInterval(() => {
+                    counter++;
+                    // 生成1-500之间的随机数
+                    const randomNum = Math.floor(Math.random() * 500) + 1;
+                    spinningNumber.textContent = randomNum.toString().padStart(3, '0');
+                    
+                    // 5秒后停止
+                    if (counter >= 50) {
+                        clearInterval(interval);
+                        
+                        // 确定身份
+                        let type, colorClass, iconClass, icon;
+                        
+                        if (randomNum === 25) {
+                            type = '正常人';
+                            colorClass = 'text-secondary';
+                            iconClass = 'bg-secondary/20';
+                            icon = 'fa-user';
+                        } else if (randomNum === 36) {
+                            type = '唐人';
+                            colorClass = 'text-chinese';
+                            iconClass = 'bg-chinese/20';
+                            icon = 'fa-flag';
+                        } else if (bubbleNumbers.has(randomNum)) {
+                            type = '冒泡/潜水者';
+                            colorClass = 'text-bubble';
+                            iconClass = 'bg-bubble/20';
+                            icon = 'fa-comments';
+                        } else {
+                            type = '男娘';
+                            colorClass = 'text-primary';
+                            iconClass = 'bg-primary/20';
+                            icon = 'fa-user-circle';
+                        }
+                        
+                        // 更新结果显示
+                        spinningResult.classList.add('hidden');
+                        finalResult.classList.remove('hidden');
+                        
+                        resultName.textContent = `参与者 #${randomNum.toString().padStart(3, '0')}`;
+                        resultType.textContent = type;
+                        resultType.className = `text-xl font-medium ${colorClass}`;
+                        
+                        // 设置图标和颜色
+                        resultIconContainer.className = `w-20 h-20 mx-auto mb-4 rounded-full ${iconClass} flex items-center justify-center`;
+                        resultIcon.className = `fa ${icon} text-3xl ${colorClass}`;
+                        
+                        // 保存到历史记录
+                        const now = new Date();
+                        const timeStr = `${now.getMonth() + 1}/${now.getDate()} ${now.getHours()}:${now.getMinutes().toString().padStart(2, '0')}`;
+                        
+                        history.unshift({
+                            number: randomNum,
+                            type: type,
+                            time: timeStr
+                        });
+                        
+                        // 限制历史记录最多10条
+                        if (history.length > 10) {
+                            history = history.slice(0, 10);
+                        }
+                        
+                        // 保存到本地存储
+                        localStorage.setItem('drawHistory', JSON.stringify(history));
+                        
+                        // 更新历史记录显示
+                        updateHistoryDisplay();
+                        
+                        // 启用重置按钮
+                        resetButton.disabled = false;
+                        
+                        // 恢复抽奖按钮状态
+                        drawButton.disabled = false;
+                        drawButton.innerHTML = '<i class="fa fa-random"></i><span>开始抽奖</span>';
+                        isDrawing = false;
+                    }
+                }, 100);
+            });
+            
+            // 重置按钮
+            resetButton.addEventListener('click', function() {
+                finalResult.classList.add('hidden');
+                defaultResult.classList.remove('hidden');
+                resetButton.disabled = true;
+            });
+            
+            // 清空历史记录
+            clearHistoryButton.addEventListener('click', function() {
+                if (confirm('确定要清空所有历史记录吗？')) {
+                    history = [];
+                    localStorage.removeItem('drawHistory');
+                    updateHistoryDisplay();
+                }
+            });
+        }
+    </script>
+</body>
+</html>
+    
